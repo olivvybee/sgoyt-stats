@@ -6,26 +6,92 @@ import { config as loadEnv } from 'dotenv';
 
 import { BGGClient } from '@/bgg';
 import { getLatestList, createList } from '@/db/lists';
+import { BGGThreadEntry } from '@/bgg/types/thread';
+import { List } from '@prisma/client';
+import { getUserByUsername } from '@/db/users/getUserByUsername';
+import { getListById } from '@/db/lists/getListById';
 
 const SUBSCRIPTION_THREAD_ID = 986303;
 
+const GEEKLIST_URL_REGEX = new RegExp(/\/geeklist\/(\d+)/g);
+
+const getListIdFromPost = (post: BGGThreadEntry) => {
+  // Find all the matches and only return the latest one referenced,
+  // to account for posts that quote older posts
+  let latestId = 0;
+
+  let match;
+  while ((match = GEEKLIST_URL_REGEX.exec(post.body)) !== null) {
+    const id = parseInt(match[1]);
+    if (id > latestId) {
+      latestId = id;
+    }
+  }
+
+  if (latestId === 0) {
+    return undefined;
+  }
+
+  return {
+    id: latestId,
+    announcementPostId: post.id,
+  };
+};
+
 const runScript = async () => {
   const latestList = await getLatestList();
+  const latestEntryId = latestList?.announcementPostId;
+
+  if (latestList) {
+    console.log(`Newest list is ${latestList.id} (${latestList.name})`);
+  }
 
   const bgg = new BGGClient(process.env.BGG_API_KEY || '');
   const thread = await bgg.thread(SUBSCRIPTION_THREAD_ID, {
-    after: latestList?.announcementPostId,
+    after: latestEntryId,
   });
 
-  console.log(thread);
+  const newLists = thread.articles.article
+    .filter((entry) => entry.id !== latestEntryId)
+    .map(getListIdFromPost)
+    .filter((list) => list !== undefined);
 
-  // Find posts that have been added since the latest one
+  const lists: List[] = [];
 
-  // Find the link in the posts to get the id of the list
+  for (const list of newLists) {
+    const existingList = await getListById(list.id);
+    if (existingList) {
+      continue;
+    }
 
-  // Fetch the lists to get their name, host, etc
+    console.log(`Fetching list ${list.id}...`);
 
-  // Save them in the db
+    const listDetails = await bgg.geeklist(list.id);
+
+    let user = await getUserByUsername(listDetails.username);
+    if (!user) {
+      const userData = await bgg.user(listDetails.username);
+      user = {
+        id: userData.id,
+        username: userData.name,
+      };
+    }
+
+    const dbList = await createList({
+      id: list.id,
+      announcementPostId: list.announcementPostId,
+      name: listDetails.title,
+      host: {
+        id: user?.id,
+        username: user?.username,
+      },
+    });
+
+    lists.push(dbList);
+    console.log(`Created list "${listDetails.title}"`);
+  }
+
+  console.log(`Created ${lists.length} new lists!`);
 };
 
 loadEnv();
