@@ -11,7 +11,6 @@ import { List } from '@prisma/client';
 import { getUserByUsername } from '@/db/users/getUserByUsername';
 import { getListById } from '@/db/lists/getListById';
 
-const SUBSCRIPTION_THREAD_ID = 986303;
 const MAY_2013_LIST_ID = 156765;
 
 const GEEKLIST_URL_REGEX = new RegExp(/\/geeklist\/(\d+)/g);
@@ -40,6 +39,13 @@ const getListIdFromPost = (post: BGGThreadEntry) => {
 };
 
 const runScript = async () => {
+  const subscriptionThreadId = parseInt(
+    process.env.SUBSCRIPTION_THREAD_ID || ''
+  );
+  if (isNaN(subscriptionThreadId)) {
+    throw new Error('SUBSCRIPTION_THREAD_ID env var is not set');
+  }
+
   const latestList = await getLatestList();
   const latestEntryId = latestList?.announcementPostId;
 
@@ -48,7 +54,7 @@ const runScript = async () => {
   }
 
   const bgg = new BGGClient(process.env.BGG_API_KEY || '');
-  const thread = await bgg.thread(SUBSCRIPTION_THREAD_ID, {
+  const thread = await bgg.thread(subscriptionThreadId, {
     after: latestEntryId,
   });
 
