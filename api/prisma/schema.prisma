@@ -10,6 +10,8 @@ datasource db {
 model List {
   id                 Int     @id
   name               String
+  year               Int
+  month              Int
   theme              String?
   announcementPostId Int
 

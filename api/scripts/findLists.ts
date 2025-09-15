@@ -12,6 +12,7 @@ import { getUserByUsername } from '@/db/users/getUserByUsername';
 import { getListById } from '@/db/lists/getListById';
 
 const SUBSCRIPTION_THREAD_ID = 986303;
+const MAY_2013_LIST_ID = 156765;
 
 const GEEKLIST_URL_REGEX = new RegExp(/\/geeklist\/(\d+)/g);
 
@@ -77,10 +78,46 @@ const runScript = async () => {
       };
     }
 
+    const yearMatch =
+      list.id === MAY_2013_LIST_ID
+        ? ['2013']
+        : listDetails.title.match(/20\d\d/);
+    if (!yearMatch) {
+      throw new Error(
+        `Couldn't parse year from list name "${listDetails.title}"`
+      );
+    }
+    const year = parseInt(yearMatch[0]);
+
+    const month = [
+      'n/a',
+      'jan',
+      'feb',
+      'mar',
+      'apr',
+      'may',
+      'jun',
+      'jul',
+      'aug',
+      'sep',
+      'oct',
+      'nov',
+      'dec',
+    ].findIndex((monthName) =>
+      listDetails.title.toLowerCase().includes(monthName)
+    );
+    if (month === -1) {
+      throw new Error(
+        `Couldn't parse month from list name "${listDetails.title}"`
+      );
+    }
+
     const dbList = await createList({
       id: list.id,
       announcementPostId: list.announcementPostId,
       name: listDetails.title,
+      year,
+      month,
       host: {
         id: user?.id,
         username: user?.username,
