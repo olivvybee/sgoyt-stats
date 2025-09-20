@@ -1,6 +1,8 @@
 import { X2jOptions, XMLParser } from 'fast-xml-parser';
-import { BGGThread, BGGThreadApiResponse } from './types/thread';
 import { URLSearchParams } from 'url';
+import _chunk from 'lodash/chunk';
+
+import { BGGThread, BGGThreadApiResponse } from './types/thread';
 import { BGGGeeklist, BGGGeeklistApiResponse } from './types/geeklist';
 import { BGGUser, BGGUserApiResponse } from './types/user';
 
@@ -136,6 +138,38 @@ export class BGGClient {
     );
 
     return response.user;
+  }
+
+  async games(ids: number[]): Promise<BGGGame[]> {
+    const paramSets = _chunk(ids, 20).map((chunkIds) => {
+      const params = new URLSearchParams();
+      params.append('id', chunkIds.join(','));
+      params.append('pagesize', '20');
+      return params;
+    });
+
+    let results: BGGGame[] = [];
+
+    for (const params of paramSets) {
+      const response: BGGGamesApiResponse = await this.makeXmlV2Request(
+        'thing',
+        params,
+        {
+          allowBooleanAttributes: true,
+          isArray: (tagName) => ['name', 'link'].includes(tagName),
+        }
+      );
+
+      const games = response.items.item;
+      results = results.concat(games);
+    }
+
+    return results;
+  }
+
+  async game(id: number): Promise<BGGGame> {
+    const result = await this.games([id]);
+    return result[0];
   }
 }
 
