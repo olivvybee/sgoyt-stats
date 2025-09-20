@@ -8,12 +8,13 @@ datasource db {
 }
 
 model List {
-  id                 Int     @id
+  id                 Int       @id
   name               String
   year               Int
   month              Int
   theme              String?
   announcementPostId Int
+  lastFetch          DateTime?
 
   host   User @relation(fields: [hostId], references: [id])
   hostId Int
