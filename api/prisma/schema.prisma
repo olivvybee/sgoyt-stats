@@ -26,3 +26,33 @@ model User {
 
   hostedLists List[]
 }
+
+model Game {
+  id         Int     @id
+  name       String
+  year       Int
+  imageUrl   String?
+  minPlayers Int?
+  maxPlayers Int?
+
+  designers  Designer[]
+  mechanisms Mechanism[]
+
+  expansionFor   Game?  @relation("Expansion", fields: [expansionForId], references: [id])
+  expansionForId Int?
+  expansions     Game[] @relation("Expansion")
+}
+
+model Designer {
+  id   Int    @id
+  name String
+
+  games Game[]
+}
+
+model Mechanism {
+  id   Int    @id
+  name String
+
+  games Game[]
+}
