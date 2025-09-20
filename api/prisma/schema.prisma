@@ -38,9 +38,8 @@ model Game {
   designers  Designer[]
   mechanisms Mechanism[]
 
-  expansionFor   Game?  @relation("Expansion", fields: [expansionForId], references: [id])
-  expansionForId Int?
-  expansions     Game[] @relation("Expansion")
+  expansions   Game[] @relation("Expansion")
+  expansionFor Game[] @relation("Expansion")
 }
 
 model Designer {

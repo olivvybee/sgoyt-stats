@@ -27,13 +27,27 @@ interface BGGGame {
   image: string;
   name: BGGGameName[];
   description: string;
-  yearpublished: number;
-  minplayers: number;
-  maxplayers: number;
-  playingtime: number;
-  minplaytime: number;
-  maxplaytime: number;
-  minage: number;
+  yearpublished: {
+    value: number;
+  };
+  minplayers: {
+    value: number;
+  };
+  maxplayers: {
+    value: number;
+  };
+  playingtime: {
+    value: number;
+  };
+  minplaytime: {
+    value: number;
+  };
+  maxplaytime: {
+    value: number;
+  };
+  minage: {
+    value: number;
+  };
   link: BGGGameLink[];
 }
 
