@@ -1,3 +1,4 @@
+import { getExpansionIds } from '@/bgg/utils/getExpansionIds';
 import { getDB } from '../getDB';
 import { Prisma } from '@prisma/client';
 
@@ -7,9 +8,7 @@ export const updateGameFromBGG = async (input: BGGGame) => {
   const name =
     input.name.find((name) => name.type === 'primary') || input.name[0];
 
-  const expansionForIds = input.link
-    .filter((link) => link.type === 'boardgameexpansion' && link.inbound)
-    .map((link) => link.id);
+  const expansionForIds = getExpansionIds(input);
 
   const designers = input.link.filter(
     (link) => link.type === 'boardgamedesigner'
