@@ -1,6 +1,6 @@
 import { getExpansionIds } from '@/bgg/utils/getExpansionIds';
 import { getDB } from '../getDB';
-import { Prisma } from '@prisma/client';
+import { Prisma } from '@/__generated__/prisma/client';
 
 export const updateGameFromBGG = async (input: BGGGame) => {
   const db = getDB();

@@ -7,7 +7,7 @@ import { config as loadEnv } from 'dotenv';
 import { BGGClient } from '@/bgg';
 import { getLatestList, createList } from '@/db/lists';
 import { BGGThreadEntry } from '@/bgg/types/thread';
-import { List } from '@prisma/client';
+import { List } from '@/__generated__/prisma/client';
 import { getUserByUsername } from '@/db/users/getUserByUsername';
 import { getListById } from '@/db/lists/getListById';
 
